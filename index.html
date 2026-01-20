@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Invitacion de Boda - Josimar y Ana Paz</title>
+  <meta name="description" content="Invitacion virtual de boda. Confirma tu asistencia y acompananos en este dia especial." />
+
+  <style>
+    :root{
+      --bg1:#070A14;
+      --bg2:#0E1430;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.12);
+      --line: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --shadow: 0 22px 70px rgba(0,0,0,.55);
+
+      --gold: #f7d27c;
+      --gold2:#f2c14e;
+      --aqua: #7dd3fc;
+      --mint: #34d399;
+      --rose: #fb7185;
+
+      --radius: 22px;
+      --radius2: 16px;
+      --maxw: 1080px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 720px at 12% 10%, rgba(125,211,252,.18), transparent 58%),
+        radial-gradient(980px 640px at 90% 18%, rgba(242,193,78,.16), transparent 58%),
+        radial-gradient(1100px 780px at 50% 110%, rgba(52,211,153,.12), transparent 58%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    button{font:inherit}
+    img{display:block; max-width:100%}
+
+    /* Canvas layers */
+    #confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index: 4;
+      opacity:.95;
+    }
+
+    /* Cursor FX */
+    .cursorDot, .cursorHalo{
+      position:fixed;
+      left:0; top:0;
+      pointer-events:none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      opacity:0;
+    }
+    .cursorDot{
+      width:8px; height:8px;
+      border-radius:999px;
+      background: var(--gold);
+      box-shadow: 0 0 0 5px rgba(242,193,78,.12);
+      transition: opacity .2s ease;
+    }
+    .cursorHalo{
+      width:38px; height:38px;
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: radial-gradient(circle, rgba(242,193,78,.10), transparent 55%);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition: width .2s ease, height .2s ease, border-color .2s ease, opacity .2s ease, transform .08s ease;
+      opacity:0;
+    }
+    .cursorActive .cursorDot{opacity:1}
+    .cursorActive .cursorHalo{opacity:1}
+    .cursorHover .cursorHalo{
+      width:52px; height:52px;
+      border-color: rgba(242,193,78,.28);
+    }
+
+    /* Layout */
+    .wrap{
+      max-width: var(--maxw);
+      margin:0 auto;
+      padding: 22px 16px 88px;
+      position:relative;
+      z-index:2;
+    }
+
+    /* Topbar */
+    header.top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 8px 0 18px;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 34px rgba(0,0,0,.30);
+      font-size: 13px;
+      color: var(--muted);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text)}
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: linear-gradient(180deg, var(--gold), var(--gold2));
+      box-shadow: 0 0 0 4px rgba(242,193,78,.14);
+      flex:0 0 auto;
+    }
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+
+    /* Buttons */
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 12px 34px rgba(0,0,0,.28);
+      user-select:none;
+      line-height:1;
+      position:relative;
+      overflow:hidden;
+      transform: translateZ(0);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .btn svg{width:18px; height:18px; opacity:.95}
+    .btn:hover{
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,.22);
+    }
+    .btn:active{transform: translateY(0) scale(.99)}
+    .btn::after{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(300px 140px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.18), transparent 55%);
+      opacity:0;
+      transition: opacity .18s ease;
+      pointer-events:none;
+    }
+    .btn:hover::after{opacity:.85}
+
+    .btn.primary{
+      border-color: rgba(242,193,78,.35);
+      background: linear-gradient(180deg, rgba(242,193,78,.26), rgba(255,255,255,.08));
+    }
+    .btn.ok{
+      border-color: rgba(52,211,153,.35);
+      background: linear-gradient(180deg, rgba(52,211,153,.22), rgba(255,255,255,.08));
+    }
+
+    /* Magnetic effect target */
+    .magnetic{will-change: transform}
+
+    /* HERO */
+    .hero{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(560px 280px at 10% 12%, rgba(247,210,124,.26), transparent 60%),
+        radial-gradient(540px 280px at 92% 18%, rgba(125,211,252,.20), transparent 60%),
+        radial-gradient(520px 340px at 50% 92%, rgba(52,211,153,.16), transparent 60%);
+      pointer-events:none;
+    }
+
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 18px;
+      position:relative;
+      z-index:1;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .heroGrid{grid-template-columns:1fr}
+    }
+
+    .title{
+      margin: 0;
+      font-size: clamp(30px, 4.8vw, 60px);
+      line-height:1.02;
+      letter-spacing:-0.02em;
+    }
+    .goldText{
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .subtitle{
+      margin: 10px 0 0;
+      font-size: 15.6px;
+      color: var(--muted);
+      line-height:1.55;
+      max-width: 62ch;
+    }
+
+    .actions{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 16px;
+    }
+    .hint{
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,.65);
+    }
+
+    .sep{height:1px; background: var(--line); margin: 14px 0}
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 560px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .box{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      border-radius: 18px;
+      padding: 12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .box::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(320px 160px at 10% 0%, rgba(125,211,252,.10), transparent 60%);
+      pointer-events:none;
+    }
+    .box b{display:block; font-size: 18px}
+    .box span{display:block; color: var(--muted); font-size: 12.5px; margin-top:2px}
+
+    /* Photo */
+    .photo{
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      overflow:hidden;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 22px 60px rgba(0,0,0,.35);
+      min-height: 280px;
+      position:relative;
+      transform: translateZ(0);
+    }
+    .photo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter: contrast(1.05) saturate(1.08);
+      transform: scale(1.03);
+      transition: transform .9s cubic-bezier(.2,.9,.2,1);
+    }
+    .photo:hover img{transform: scale(1.07)}
+    .badge{
+      position:absolute;
+      left: 12px; right:12px;
+      bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.30);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 13px;
+      color: rgba(255,255,255,.86);
+    }
+
+    /* Sections */
+    .grid2{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 920px){ .grid2{grid-template-columns:1fr} }
+
+    .card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 52px rgba(0,0,0,.30);
+      position:relative;
+      overflow:hidden;
+      transform: translateZ(0);
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(540px 240px at 0% 0%, rgba(247,210,124,.10), transparent 60%);
+      pointer-events:none;
+      opacity:.9;
+    }
+    .card h3{
+      margin:0 0 10px;
+      font-size: 16px;
+      letter-spacing:.01em;
+      position:relative;
+    }
+    .muted{color:var(--muted); position:relative}
+
+    .row{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      margin:10px 0;
+      color: rgba(255,255,255,.88);
+      line-height: 1.45;
+      position:relative;
+    }
+    .icon{
+      width: 38px; height: 38px;
+      border-radius: 14px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      flex: 0 0 auto;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .icon::after{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(220px 120px at 20% 10%, rgba(125,211,252,.10), transparent 60%);
+      pointer-events:none;
+    }
+    .icon svg{width:18px; height:18px; opacity:.95; position:relative}
+
+    /* Gallery */
+    .gallery{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      position:relative;
+    }
+    @media (max-width: 920px){ .gallery{grid-template-columns: repeat(2, 1fr)} }
+    @media (max-width: 520px){ .gallery{grid-template-columns: 1fr} }
+
+    .thumb{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      overflow:hidden;
+      background: rgba(255,255,255,.05);
+      cursor:pointer;
+      position:relative;
+      transition: transform .2s ease, border-color .2s ease;
+      aspect-ratio: 4/3;
+      transform: translateZ(0);
+    }
+    .thumb:hover{
+      transform: translateY(-3px) scale(1.01);
+      border-color: rgba(255,255,255,.22);
+    }
+    .thumb img{width:100%; height:100%; object-fit:cover; transition: transform .9s cubic-bezier(.2,.9,.2,1)}
+    .thumb:hover img{transform: scale(1.08)}
+    .thumb::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.20));
+      pointer-events:none;
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.68);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal.open{display:flex}
+    .panel{
+      width:min(980px, 100%);
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(10,14,26,.92);
+      border-radius: 22px;
+      overflow:hidden;
+      box-shadow: 0 34px 120px rgba(0,0,0,.7);
+      position:relative;
+    }
+    .panel img{width:100%; height:auto}
+    .close{
+      position:absolute;
+      top:10px; right:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.38);
+      color: rgba(255,255,255,.92);
+      cursor:pointer;
+    }
+
+    /* Floating hearts */
+    .float{
+      position:absolute; inset:0;
+      pointer-events:none;
+      z-index:1;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      width: 18px; height: 18px;
+      transform: rotate(45deg);
+      background: rgba(247,210,124,.20);
+      border:1px solid rgba(247,210,124,.22);
+      border-radius: 4px;
+      animation: rise linear infinite;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width: 18px; height: 18px;
+      background: inherit;
+      border: inherit;
+      border-radius: 50%;
+    }
+    .heart:before{left:-9px; top:0}
+    .heart:after{left:0; top:-9px}
+    @keyframes rise{
+      from{transform: translateY(24px) rotate(45deg); opacity:0}
+      12%{opacity:.92}
+      to{transform: translateY(-120vh) rotate(45deg); opacity:0}
+    }
+
+    /* Footer */
+    .footer{
+      margin-top: 16px;
+      text-align:center;
+      color: rgba(255,255,255,.65);
+      font-size: 12.5px;
+    }
+
+    /* Entrance animations */
+    .reveal{
+      opacity:0;
+      transform: translateY(12px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+      #confetti{display:none !important;}
+      .cursorDot,.cursorHalo{display:none !important;}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Animated cursor -->
+  <div class="cursorHalo" id="cursorHalo"></div>
+  <div class="cursorDot" id="cursorDot"></div>
+
+  <!-- Confetti -->
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <header class="top reveal">
+      <div class="pill">
+        <span class="dot"></span>
+        <span><b>Invitacion oficial</b> - Josimar y Ana Paz</span>
+      </div>
+
+      <div class="toolbar">
+        <button id="btnConfetti" class="btn primary magnetic" type="button" data-cursor="hover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 12l4 1-1 4M20 12l-4 1 1 4" />
+            <path d="M8 6l4 6 4-6" />
+          </svg>
+          Confetti
+        </button>
+
+        <button id="btnMusic" class="btn magnetic" type="button" data-cursor="hover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="7" cy="18" r="3" />
+            <circle cx="19" cy="16" r="3" />
+          </svg>
+          Musica: <span id="musicState">OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero reveal" aria-label="Invitacion">
+        <div class="float" id="floatLayer"></div>
+
+        <div class="heroGrid">
+          <div>
+            <h1 class="title">
+              <span class="goldText" id="uiNovio">Josimar</span> & <span class="goldText" id="uiNovia">Ana Paz</span><br/>
+              <span id="uiTitulo">Nos casamos</span>
+            </h1>
+
+            <p class="subtitle" id="uiMensaje">
+              Con mucha alegria, queremos invitarte a celebrar con nosotros este dia tan especial.
+              Preparate para una noche increible.
+            </p>
+
+            <div class="actions">
+              <a class="btn ok magnetic" id="btnRsvp" href="#" rel="noopener" data-cursor="hover">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                Confirmar por WhatsApp
+              </a>
+
+              <a class="btn magnetic" id="btnMaps" href="#" rel="noopener" data-cursor="hover">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 21s7-5 7-11a7 7 0 1 0-14 0c0 6 7 11 7 11z" />
+                  <circle cx="12" cy="10" r="2" />
+                </svg>
+                Ver ubicacion
+              </a>
+
+              <button class="btn magnetic" id="btnCalendar" type="button" data-cursor="hover">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 2v4M16 2v4" />
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M3 10h18" />
+                </svg>
+                Agregar al calendario
+              </button>
+            </div>
+
+            <div class="hint">Tip: subelo a GitHub Pages y listo para compartir.</div>
+
+            <div class="sep"></div>
+
+            <div class="kpi" aria-label="Datos rapidos">
+              <div class="box">
+                <b id="kpiDate">Sab 20 Sep 2026</b>
+                <span>Fecha</span>
+              </div>
+              <div class="box">
+                <b id="kpiTime">7:00 PM</b>
+                <span>Hora</span>
+              </div>
+              <div class="box">
+                <b id="kpiDress">Formal</b>
+                <span>Dress code</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="photo" aria-label="Foto principal">
+            <!-- Recomendado: assets/foto_principal.jpg -->
+            <img id="heroImg" src="./assets/Captura.JPG" alt="Foto de los novios" />
+            <div class="badge" id="uiBadge">El amor se celebra con los que uno quiere</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid2">
+        <div class="card reveal">
+          <h3>Detalles del evento</h3>
+
+          <div class="row">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l9 7v13H3V9l9-1"/>
+              </svg>
+            </div>
+            <div>
+              <div><b>Ceremonia</b></div>
+              <div class="muted" id="txtCeremony">Iglesia San Jose - 6:00 PM</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 7h18v13H3z"/>
+                <path d="M7 7V4h10v3"/>
+                <path d="M7 13h10"/>
+              </svg>
+            </div>
+            <div>
+              <div><b>Recepcion</b></div>
+              <div class="muted" id="txtReception">Salon La Estancia - 7:30 PM</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 3h12l-1 18H7L6 3z"/>
+                <path d="M9 3c0 3 6 3 6 0"/>
+              </svg>
+            </div>
+            <div>
+              <div><b>Dress code</b></div>
+              <div class="muted" id="txtDress">Formal (colores claros recomendados)</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>
+              </svg>
+            </div>
+            <div>
+              <div><b>Regalos</b></div>
+              <div class="muted" id="txtGifts">Tu presencia es lo mas importante. Si deseas, habra mesa de regalos.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <h3>Cuenta regresiva</h3>
+          <p class="muted" style="margin-top:0">Falta poquito... y queremos que estes con nosotros.</p>
+
+          <div class="kpi" style="margin-top:12px">
+            <div class="box"><b id="dd">--</b><span>Dias</span></div>
+            <div class="box"><b id="hh">--</b><span>Horas</span></div>
+            <div class="box"><b id="mm">--</b><span>Min</span></div>
+          </div>
+
+          <div class="sep"></div>
+
+          <h3 style="margin:0 0 8px">Galeria</h3>
+          <p class="muted" style="margin-top:0">Toca una foto para verla grande.</p>
+
+          <div class="gallery" id="gallery">
+            <!-- Reemplaza por tus fotos: assets/1.jpg, assets/2.jpg, assets/3.jpg -->
+            <div class="thumb"><img alt="Foto 1" src="./assets/Captura2.JPG"></div>
+            <div class="thumb"><img alt="Foto 2" src="./assets/Captura3.JPG"></div>
+            <div class="thumb"><img alt="Foto 3" src="./assets/Captura1.JPG"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer reveal">
+        Hecho con amor - Invitacion virtual (GitHub Pages)
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal galeria -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+    <div class="panel">
+      <button class="close" id="closeModal" type="button" data-cursor="hover">Cerrar</button>
+      <img id="modalImg" alt="Vista ampliada" src="" />
+    </div>
+  </div>
+
+  <!-- Musica opcional: sube /assets/music.mp3 y activa en CONFIG -->
+  <audio id="music" preload="auto" loop>
+    <source id="musicSrc" src="" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    /**************************************************************
+     * CONFIG - EDITA AQUI TODO
+     **************************************************************/
+    const CONFIG = {
+      novio: "Josimar",
+      novia: "Ana Paz",
+      titulo: "Nos casamos",
+      mensaje:
+        "Con mucha alegria, queremos invitarte a celebrar con nosotros este dia tan especial. Preparate para una noche increible.",
+      badge: "El amor se celebra con los que uno quiere",
+
+      // Formato: YYYY-MM-DDTHH:MM:SS (hora local)
+      fechaEventoISO: "2026-09-20T19:00:00",
+      fechaLabel: "Sab 20 Sep 2026",
+      horaLabel: "7:00 PM",
+      dressCode: "Formal",
+
+      ceremonia: "Iglesia Matriz Virgen Milagrosa (Miraflores) - 6:00 PM",
+      recepcion: "Salon La Estancia - 7:30 PM",
+      dressText: "Formal (colores claros recomendados)",
+      regalos: "Tu presencia es lo mas importante. Si deseas, habra mesa de regalos.",
+
+      // WhatsApp (sin +): pais + numero
+      whatsappNumero: "51981236515",
+      whatsappMensaje: "Hola! Confirmo mi asistencia a la boda. Mi nombre es: _____. Vamos: __ personas.",
+
+      // Google Maps link
+      mapsUrl: "https://www.google.com/maps/place/Iglesia+Matriz+Virgen+Milagrosa,+Miraflores+15074/data=!4m2!3m1!1s0x9105c819a7c9e3e7:0xd7ea6f32c285afaa?sa=X&ved=1t:242&ictx=111https://maps.google.com/?q=Trujillo,+",
+
+      // Foto principal (ideal: assets/foto_principal.jpg)
+      heroImage: "./assets/Captura.JPG",
+
+
+      // Musica opcional: "assets/music.mp3"
+      musicFile: "" // ej: "assets/music.mp3"
+    };
+
+    /**************************************************************
+     * Helpers
+     **************************************************************/
+    const $ = (id) => document.getElementById(id);
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    /**************************************************************
+     * Ripple-ish hover coords for buttons
+     **************************************************************/
+    document.addEventListener("pointermove", (e) => {
+      const t = e.target.closest(".btn");
+      if(!t) return;
+      const r = t.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * 100;
+      const my = ((e.clientY - r.top) / r.height) * 100;
+      t.style.setProperty("--mx", mx + "%");
+      t.style.setProperty("--my", my + "%");
+    });
+
+    /**************************************************************
+     * Animated Cursor
+     **************************************************************/
+    const cursorDot = $("cursorDot");
+    const cursorHalo = $("cursorHalo");
+    let cx = window.innerWidth/2, cy = window.innerHeight/2;
+    let hx = cx, hy = cy;
+
+    const showCursor = () => document.body.classList.add("cursorActive");
+    const hideCursor = () => document.body.classList.remove("cursorActive");
+
+    window.addEventListener("pointermove", (e) => {
+      showCursor();
+      cx = e.clientX; cy = e.clientY;
+      cursorDot.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+    });
+
+    window.addEventListener("pointerleave", hideCursor);
+    window.addEventListener("pointerdown", () => {
+      cursorHalo.style.transform += " scale(0.92)";
+      setTimeout(()=>{ cursorHalo.style.transform = `translate(${hx}px, ${hy}px) translate(-50%,-50%)`; }, 80);
+    });
+
+    function haloLoop(){
+      hx += (cx - hx) * 0.18;
+      hy += (cy - hy) * 0.18;
+      cursorHalo.style.transform = `translate(${hx}px, ${hy}px) translate(-50%, -50%)`;
+      requestAnimationFrame(haloLoop);
+    }
+    haloLoop();
+
+    // Hover state on interactive elements
+    const hoverables = ["a","button",".thumb",".close"];
+    const isHoverTarget = (el) => el && (el.matches?.(hoverables.join(",")) || el.closest?.("[data-cursor='hover']"));
+
+    document.addEventListener("pointerover", (e) => {
+      if(isHoverTarget(e.target)) document.body.classList.add("cursorHover");
+    });
+    document.addEventListener("pointerout", (e) => {
+      if(isHoverTarget(e.target)) document.body.classList.remove("cursorHover");
+    });
+
+    /**************************************************************
+     * Magnetic buttons
+     **************************************************************/
+    const magnets = Array.from(document.querySelectorAll(".magnetic"));
+    window.addEventListener("pointermove", (e) => {
+      for(const el of magnets){
+        const r = el.getBoundingClientRect();
+        const inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+        if(!inside){ el.style.transform = ""; continue; }
+        const dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+        const dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+        el.style.transform = `translate(${dx * 6}px, ${dy * 6}px)`;
+      }
+    });
+    window.addEventListener("pointerleave", () => magnets.forEach(el => el.style.transform = ""));
+
+    /**************************************************************
+     * INIT UI
+     **************************************************************/
+    document.title = `Invitacion de Boda - ${CONFIG.novio} y ${CONFIG.novia}`;
+
+    $("uiNovio").textContent = CONFIG.novio;
+    $("uiNovia").textContent = CONFIG.novia;
+    $("uiTitulo").textContent = CONFIG.titulo;
+    $("uiMensaje").textContent = CONFIG.mensaje;
+    $("uiBadge").textContent = CONFIG.badge;
+
+    $("kpiDate").textContent = CONFIG.fechaLabel;
+    $("kpiTime").textContent = CONFIG.horaLabel;
+    $("kpiDress").textContent = CONFIG.dressCode;
+
+    $("txtCeremony").textContent = CONFIG.ceremonia;
+    $("txtReception").textContent = CONFIG.recepcion;
+    $("txtDress").textContent = CONFIG.dressText;
+    $("txtGifts").textContent = CONFIG.regalos;
+
+    if (CONFIG.heroImage && CONFIG.heroImage.trim()) {
+      $("heroImg").src = CONFIG.heroImage.trim();
+    }
+
+    const waUrl = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(CONFIG.whatsappMensaje)}`;
+    $("btnRsvp").href = waUrl;
+    $("btnMaps").href = CONFIG.mapsUrl;
+
+    /**************************************************************
+     * Reveal on scroll
+     **************************************************************/
+    const reveals = Array.from(document.querySelectorAll(".reveal"));
+    const io = new IntersectionObserver((entries) => {
+      for(const en of entries){
+        if(en.isIntersecting) en.target.classList.add("show");
+      }
+    }, {threshold: 0.12});
+    reveals.forEach(el => io.observe(el));
+
+    /**************************************************************
+     * COUNTDOWN
+     **************************************************************/
+    const target = new Date(CONFIG.fechaEventoISO).getTime();
+    function tick(){
+      const now = Date.now();
+      let diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000*60*60*24));
+      diff -= days*(1000*60*60*24);
+
+      const hours = Math.floor(diff / (1000*60*60));
+      diff -= hours*(1000*60*60);
+
+      const mins = Math.floor(diff / (1000*60));
+
+      $("dd").textContent = days;
+      $("hh").textContent = pad2(hours);
+      $("mm").textContent = pad2(mins);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /**************************************************************
+     * GALLERY MODAL
+     **************************************************************/
+    const modal = $("modal");
+    const modalImg = $("modalImg");
+
+    $("gallery").addEventListener("click", (e) => {
+      const img = e.target.closest("img");
+      if(!img) return;
+      modalImg.src = img.src;
+      modal.classList.add("open");
+      burstConfetti(90);
+    });
+
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if(e.target === modal) modal.classList.remove("open"); });
+
+    /**************************************************************
+     * HEARTS (floating)
+     **************************************************************/
+    const floatLayer = $("floatLayer");
+    function spawnHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      const left = Math.random()*100;
+      const size = 12 + Math.random()*18;
+      const dur = 8 + Math.random()*11;
+      const delay = Math.random()*2;
+
+      h.style.left = left + "vw";
+      h.style.width = size + "px";
+      h.style.height = size + "px";
+      h.style.animationDuration = dur + "s";
+      h.style.animationDelay = delay + "s";
+      h.style.opacity = 0.35 + Math.random()*0.55;
+
+      floatLayer.appendChild(h);
+      setTimeout(() => h.remove(), (dur+delay)*1000);
+    }
+    for(let i=0;i<14;i++) spawnHeart();
+    setInterval(spawnHeart, 800);
+
+    /**************************************************************
+     * CONFETTI (Canvas)
+     **************************************************************/
+    const canvas = $("confetti");
+    const ctx = canvas.getContext("2d");
+    let W=0, H=0;
+
+    function resize(){
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      W = window.innerWidth; H = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const confetti = [];
+    const colors = ["#f7d27c","#f2c14e","#7dd3fc","#34d399","#fb7185","#ffffff"];
+
+    function burstConfetti(count=180){
+      for(let i=0;i<count;i++){
+        confetti.push({
+          x: Math.random()*W,
+          y: -30 - Math.random()*160,
+          w: 6 + Math.random()*10,
+          h: 6 + Math.random()*10,
+          vx: -1.8 + Math.random()*3.6,
+          vy: 2.6 + Math.random()*4.8,
+          rot: Math.random()*Math.PI,
+          vr: -0.12 + Math.random()*0.24,
+          color: colors[(Math.random()*colors.length)|0],
+          life: 220 + (Math.random()*150)|0
+        });
+      }
+    }
+
+    function render(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=confetti.length-1;i>=0;i--){
+        const p = confetti[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vy += 0.013;
+        p.life--;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = clamp(p.life/240, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+
+        if(p.y > H + 80 || p.life <= 0) confetti.splice(i,1);
+      }
+      requestAnimationFrame(render);
+    }
+    render();
+
+    $("btnConfetti").addEventListener("click", () => burstConfetti(260));
+    setTimeout(() => burstConfetti(180), 650);
+
+    /**************************************************************
+     * CALENDAR (ICS)
+     **************************************************************/
+    function toICSDate(d){
+      const z = new Date(d.getTime() - d.getTimezoneOffset()*60000)
+        .toISOString()
+        .replace(/[-:]/g,'')
+        .split('.')[0] + "Z";
+      return z;
+    }
+
+    $("btnCalendar").addEventListener("click", () => {
+      const start = new Date(CONFIG.fechaEventoISO);
+      const end = new Date(start.getTime() + 3*60*60*1000);
+
+      const uid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+
+      const ics =
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Invitacion Boda//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:${uid}
+DTSTAMP:${toICSDate(new Date())}
+DTSTART:${toICSDate(start)}
+DTEND:${toICSDate(end)}
+SUMMARY:Boda - ${CONFIG.novio} y ${CONFIG.novia}
+DESCRIPTION:Invitacion de boda. RSVP: ${waUrl}
+LOCATION:${CONFIG.mapsUrl}
+END:VEVENT
+END:VCALENDAR`;
+
+      const blob = new Blob([ics], {type:"text/calendar;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "invitacion-boda.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      burstConfetti(150);
+    });
+
+    /**************************************************************
+     * MUSIC TOGGLE (Optional)
+     **************************************************************/
+    const music = $("music");
+    const musicSrc = $("musicSrc");
+    if (CONFIG.musicFile){
+      musicSrc.src = CONFIG.musicFile;
+      music.load();
+    }
+
+    let musicOn = false;
+    $("btnMusic").addEventListener("click", async () => {
+      if (!CONFIG.musicFile){
+        alert("Para musica: sube un mp3 a /assets/music.mp3 y pon CONFIG.musicFile = 'assets/music.mp3'");
+        return;
+      }
+      try{
+        if(!musicOn){
+          await music.play();
+          musicOn = true;
+          $("musicState").textContent = "ON";
+          burstConfetti(140);
+        }else{
+          music.pause();
+          musicOn = false;
+          $("musicState").textContent = "OFF";
+        }
+      }catch(e){
+        alert("El navegador bloqueo la reproduccion. Toca el boton otra vez.");
+      }
+    });
+
+    // Confetti al RSVP
+    $("btnRsvp").addEventListener("click", () => burstConfetti(160));
+  </script>
+</body>
+</html>
